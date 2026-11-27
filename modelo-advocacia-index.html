@@ -31,6 +31,7 @@
     .link { color:var(--ouro-texto); text-decoration:underline; text-underline-offset:.22em; }
     .link:hover { color:var(--marinho); }
     [hidden] { display:none !important; }
+    @media (min-width:768px) { #abrir-menu { display:none; } }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
   </style>
 </head>
@@ -49,11 +50,11 @@
       buscaMapa: '',
       mapaIframe: '', // Opcional. Cole somente o valor de src de um iframe oficial do Google Maps.
       foto: '',
-      fotoAlt: 'Retrato profissional',
+      fotoAlt: 'Retrato profissional do advogado',
       descricao: 'Demonstração de site para advocacia com áreas de atuação e contato.',
       heroRotulo: 'Demonstração de site para advocacia',
-      heroTitulo: 'Orientação jurídica em seguros, contratos e relações de consumo',
-      heroTexto: 'Conheça as áreas de atuação e veja como solicitar informações sobre atendimento.',
+      heroTitulo: 'Orientação jurídica em seguros, relações de consumo e questões cíveis',
+      heroTexto: 'Veja como apresentar seu escritório, suas áreas de atuação e os canais de atendimento em uma página profissional.',
       areasTitulo: 'Áreas de atuação',
       areasTexto: 'Conheça os temas atendidos pelo escritório.',
       sobreTitulo: 'Sobre o escritório',
@@ -71,9 +72,13 @@
         { icone: 'file-text', titulo: 'Transparência', texto: 'Comunicação clara sobre cada etapa.' }
       ],
       areas: [
-        { icone: 'shield', titulo: 'Direito Securitário', texto: 'Orientação sobre contratos de seguro, cobertura de sinistros, negativas de cobertura e indenizações.' },
-        { icone: 'scale', titulo: 'Direito Cível', texto: 'Atendimento em questões de contratos, obrigações, responsabilidade civil e reparação de danos.' },
-        { icone: 'shopping-bag', titulo: 'Direito do Consumidor', texto: 'Orientação em conflitos envolvendo produtos, serviços, cobranças indevidas e relações com fornecedores.' }
+        { id: 'securitario', icone: 'shield', titulo: 'Direito Securitário', texto: 'Orientação sobre a relação entre segurados e seguradoras.', topicos: ['Contratos de seguro', 'Cobertura de sinistros', 'Negativas de cobertura', 'Indenizações securitárias'] },
+        { id: 'civel', icone: 'scale', titulo: 'Direito Cível', texto: 'Atendimento em questões relacionadas a obrigações e reparação de danos.', topicos: ['Obrigações', 'Responsabilidade civil', 'Reparação de danos'] },
+        { id: 'consumidor', icone: 'shopping-bag', titulo: 'Direito do Consumidor', texto: 'Orientação em conflitos entre consumidores e fornecedores.', topicos: ['Problemas com produtos e serviços', 'Cobranças indevidas', 'Relações com fornecedores'] },
+        { id: 'familia', icone: 'users', titulo: 'Direito de Família', texto: 'Orientação em questões relacionadas à transmissão de patrimônio após o falecimento.', topicos: ['Inventário e sucessão'] },
+        { id: 'contratos', icone: 'file-text', titulo: 'Contratos', texto: 'Apoio jurídico na revisão e elaboração de instrumentos contratuais.', topicos: ['Análise e confecção de contratos'] },
+        { id: 'condominial', icone: 'building-2', titulo: 'Direito Condominial', texto: 'Orientação sobre as regras de convivência e funcionamento do condomínio.', topicos: ['Análise e confecção de regimento interno'] },
+        { id: 'transito', icone: 'car', titulo: 'Acidentes de Trânsito', texto: 'Orientação jurídica sobre as consequências de acidentes de trânsito.', topicos: ['Responsabilidade civil e reparação de danos'] }
       ]
     };
   </script>
@@ -81,12 +86,18 @@
   <a href="#principal" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:p-3">Pular para o conteúdo</a>
   <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white">
     <nav class="relative mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8" aria-label="Navegação principal">
-      <a href="#inicio" class="marca max-w-[68%] break-words text-lg font-bold leading-tight sm:text-xl" data-texto="nome"></a>
+      <a href="#inicio" class="marca flex max-w-[72%] items-center gap-2 text-lg font-bold leading-tight sm:text-xl"><i data-lucide="scale" aria-hidden="true" class="h-8 w-8 shrink-0 text-amber-700"></i><span data-texto="nome"></span></a>
       <button id="abrir-menu" type="button" class="botao border-slate-300 md:hidden" aria-controls="menu" aria-expanded="false">
         <i class="icone" data-lucide="menu" aria-hidden="true"></i> Menu
       </button>
-      <div id="menu" class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-slate-200 bg-white p-5 md:static md:flex md:flex-row md:items-center md:gap-5 md:border-0 md:p-0">
-        <a class="rounded px-2 py-3 text-sm font-semibold hover:bg-slate-100" href="#areas">Áreas de atuação</a>
+      <div id="menu" class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto md:overflow-visible hidden flex-col gap-1 border-b border-slate-200 bg-white p-5 md:static md:flex md:flex-row md:items-center md:gap-5 md:border-0 md:p-0">
+        <details id="menu-areas" class="relative text-sm">
+          <summary class="cursor-pointer rounded px-2 py-3 font-semibold hover:bg-slate-100">Áreas de atuação</summary>
+          <div class="max-h-[45vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-2 md:absolute md:top-full md:left-0 md:w-72 md:shadow-lg">
+            <a href="#areas" class="block rounded px-2 py-2 font-semibold hover:bg-slate-100">Ver todas as áreas</a>
+            <div id="categorias-menu"></div>
+          </div>
+        </details>
         <a class="rounded px-2 py-3 text-sm font-semibold hover:bg-slate-100" href="#sobre">Sobre</a>
         <a class="rounded px-2 py-3 text-sm font-semibold hover:bg-slate-100" href="#contato">Contato</a>
         <a class="botao primario" data-whatsapp><i class="icone" data-lucide="message-circle" aria-hidden="true"></i><span data-texto="ctaMenu"></span></a>
@@ -128,7 +139,7 @@
     <section id="sobre" class="border-y border-slate-200 bg-white" aria-labelledby="titulo-sobre">
       <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 sm:px-8 sm:py-20 md:grid-cols-2 lg:gap-16">
         <figure class="overflow-hidden rounded-2xl bg-slate-200"><div id="monograma" class="escuro hero grid aspect-[4/3] place-items-center text-6xl text-amber-200 sm:text-8xl"><span class="marca" aria-hidden="true">MA</span></div>
-          <img id="foto" hidden class="aspect-[4/3] w-full object-cover object-[center_35%]" width="960" height="720" loading="lazy" decoding="async" alt="">
+          <img id="foto" hidden class="aspect-[4/5] w-full object-cover" width="1122" height="1402" loading="lazy" decoding="async" alt="">
         </figure>
         <div>
           <h2 id="titulo-sobre" class="text-3xl font-semibold sm:text-4xl" data-texto="sobreTitulo"></h2>
@@ -171,7 +182,7 @@
   <a class="botao fixed right-4 bottom-4 z-40 rounded-full bg-[#075e54] !px-4 !text-white shadow-lg hover:bg-[#064e45]" data-whatsapp>
     <i class="icone" data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp</span>
   </a>
-    <noscript><p>Ative o JavaScript para visualizar os dados do escritório e os canais de contato.</p></noscript>
+  <noscript><p>Ative o JavaScript para visualizar os dados do escritório e os canais de contato.</p></noscript>
 
   <template id="modelo-diferencial">
     <li class="flex items-center gap-3">
@@ -184,6 +195,7 @@
       <span class="icone-caixa"><i class="icone" aria-hidden="true"></i></span>
       <h3 class="mt-4 text-xl font-semibold" data-titulo></h3>
       <p class="mt-3 mb-4 text-sm leading-relaxed text-slate-600" data-descricao></p>
+      <ul data-topicos class="mb-4 list-disc space-y-1 pl-5 text-sm text-slate-700"></ul>
       <a class="link mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold" data-whatsapp>
         <span data-texto="ctaArea"></span><i class="icone" data-lucide="arrow-up-right" aria-hidden="true"></i>
       </a>
@@ -202,7 +214,7 @@
         elemento.querySelector('.icone-caixa i').setAttribute('data-lucide', item.icone);
         const link = elemento.querySelector('[data-whatsapp]');
         if (link) {
-          
+          link.dataset.area = item.titulo;
           link.setAttribute('aria-label', CLIENTE.ctaArea + ' pelo WhatsApp');
         }
         lista.append(elemento);
@@ -211,6 +223,35 @@
 
     preencherLista('diferenciais', 'modelo-diferencial', CLIENTE.diferenciais);
     preencherLista('lista-areas', 'modelo-area', CLIENTE.areas);
+    const categoriasMenu = document.getElementById('categorias-menu');
+    const menuAreas = document.getElementById('menu-areas');
+    const cards = document.querySelectorAll('#lista-areas article');
+
+    CLIENTE.areas.forEach((area, indice) => {
+      const card = cards[indice];
+      card.id = 'area-' + area.id;
+      const lista = card.querySelector('[data-topicos]');
+      const categoria = document.createElement('details');
+      const titulo = document.createElement('summary');
+      titulo.className = 'cursor-pointer rounded px-2 py-2 font-medium hover:bg-slate-100';
+      titulo.textContent = area.titulo;
+      categoria.append(titulo);
+
+      area.topicos.forEach((topico, ordem) => {
+        const item = document.createElement('li');
+        item.id = card.id + '-' + (ordem + 1);
+        item.textContent = topico;
+        lista.append(item);
+
+        const atalho = document.createElement('a');
+        atalho.href = '#' + item.id;
+        atalho.className = 'ml-4 block rounded px-2 py-2 text-slate-700 hover:bg-slate-100';
+        atalho.textContent = topico;
+        categoria.append(atalho);
+      });
+
+      categoriasMenu.append(categoria);
+    });
 
     document.title = CLIENTE.nome;
     document.querySelector('meta[name="description"]').content = CLIENTE.descricao;
@@ -227,7 +268,7 @@
         link.rel = 'noopener noreferrer';
       } else {
         link.href = '#contato';
-
+        link.setAttribute('title', 'Contato ilustrativo. WhatsApp a configurar.');
       }
     }
 
@@ -276,7 +317,7 @@
       atualizarMenu(botaoMenu.getAttribute('aria-expanded') === 'false');
     });
     menu.addEventListener('click', (evento) => {
-      if (evento.target.closest('a')) atualizarMenu(false);
+      if (evento.target.closest('a')) { menuAreas.open = false; atualizarMenu(false); }
     });
     document.addEventListener('keydown', (evento) => {
       if (evento.key === 'Escape' && botaoMenu.getAttribute('aria-expanded') === 'true') {
